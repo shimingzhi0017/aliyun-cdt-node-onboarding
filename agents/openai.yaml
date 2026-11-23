@@ -1,0 +1,4 @@
+interface:
+  display_name: "阿里云 CDT 服务器配置"
+  short_description: "配置单台 CDT ECS、Alpine 与 Xray，并验证 Clash Verge 连接"
+  default_prompt: "使用 $aliyun-cdt-node-onboarding 配置或补完一台阿里云 CDT 服务器，按教程完成 VNC 安装、Xray 配置和 Clash Verge 兼容验收。"

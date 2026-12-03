@@ -20,16 +20,25 @@ profile 可能保存在管理跳板而非本机，操作前确认实际配置路
 
 ## 云资源顺序
 
-1. **CDT 与费用**：确认正确账号、地域、CDT 服务状态及适用计费方式；核对同账号资源可能共享的流量和当前产品规则。控制台显示已启用不代表实际账单已抵扣。
+1. **CDT 与费用**：确认正确账号、地域、CDT 服务状态及适用计费方式；核对同账号资源可能共享的流量和当前产品规则。控制台显示已启用不代表实际账单已抵扣。计费口径和 CDT 归属以当前官方文档及 CDT 流量接口为准，不凭产品名或“都是 CDT 服务器”推断。
 2. **磁盘与镜像**：确认镜像来源、架构、校验值、声明磁盘容量及实例系统盘要求。教程中的 1 GiB 是其示例设置，不代表当前镜像或规格都支持；以目标控制台/API 实际校验为准。
 3. **抢占策略**：按用户选择配置抢占策略、中断行为和价格上限。重新核验报价与库存，不写死历史价格或假定持续有容量。创建前后核对 ECS 状态和磁盘清单。
-4. **网络**：核对 VPC、交换机、安全组的账号、地域和可用区；按需求分配 EIP。共享带宽按账号+地域隔离，不能把本账号 EIP 加入其他账号的包；新账号如需 1000 Mbps，需在本账号新建 `PayByTraffic`/`BGP` 包。只有明确需要且核验费用与 CDT 条件后才创建。创建后用 `AddCommonBandwidthPackageIp` 绑定 EIP（`IpInstanceId` 为 EIP 的 AllocationId，`IpType=EIP`），再核对 EIP 的 `Bandwidth` 与 `BandwidthPackageId`。1000 Mbps 是峰值上限，不增加 CDT 月额度。
+4. **网络**：核对 VPC、交换机、安全组的账号、地域和可用区；按需求分配 EIP。共享带宽按账号+地域隔离，不能把本账号 EIP 加入其他账号的包；新账号如需 1000 Mbps，需在本账号新建共享带宽包，计费口径按项目选择 `PayByTraffic` 或 `PayByDominantTraffic`，两者都可能由 CDT 结算，不能仅凭计费口径名称判断 CDT 资格。只有明确需要且核验费用与 CDT 条件后才创建。创建后用 `AddCommonBandwidthPackageIp` 绑定 EIP（`IpInstanceId` 为 EIP 的 AllocationId，`IpType=EIP`），再核对 EIP 的 `Bandwidth` 与 `BandwidthPackageId`。1000 Mbps 是峰值上限，不增加 CDT 月额度。
 5. **安全组**：仅开放所需代理端口；SSH 22 限可信管理来源 `/32`。先验证当前跳板/出口和管理路径，不沿用过期来源地址。
 6. **失败处理**：创建超时后先按标签、名称、ID、ClientToken 查询是否成功，再决定是否重试，避免重复收费。记录脱敏错误码和 RequestId；遇到账户限制时停止该创建链路，不无限重试或换账号绕过。
 
 同账号新旧机并存时，保存两套资源映射。可以绑定新 EIP 而暂不加入旧机的共享带宽；先核实独立 EIP 的流量费和适用抵扣，不把“未加入共享带宽”称为零网络费用。旧机释放和新 EIP 加入共享带宽是后续独立操作，未获授权不执行。
 
 StopCharging 不代表所有账单归零；系统盘、EIP、共享带宽及 OSS/镜像/快照是否继续收费，按实际计费配置核验，不用历史报价承诺月费。
+
+### 共享带宽计费口径与 CDT 归属
+
+- `PayByTraffic`：每个计费周期只计出方向流量，入方向不计费。
+- `PayByDominantTraffic`：每个计费周期取入方向和出方向中流量较大者为“主流量”计费；入方向可能被计入。
+- 两者都可能由 CDT 结算，但归属取决于创建时间和升级状态。官方文档：2024-12-17 后首次创建按主流量计费实例，账号下共享带宽流量费由 CDT 结算；此前创建过的实例仍按共享带宽规则收费，除非主动升级。按流量计费实例也有类似的 CDT 切换公告。不要因为“都是 CDT 服务器”就认为所有包都已 CDT 计费。
+- 核验顺序：`DescribeCommonBandwidthPackages` 查 `InternetChargeType`、`CreationTime` 和绑定 EIP；`ListCdtInternetTraffic` 查该地域是否以 `cbwp` 产品返回流量；BSS 账单可能同时出现 `cbwp` 和 `cdt` 行且金额为 0（免费额度内），金额本身不能反推计费主体。
+- 计费口径差异是流量计算方式差异，不是功能或 CDT 资格差异；是否改成 `PayByTraffic` 是独立决策，变更方式（原地变配或新建包迁移 EIP）以当前 API/控制台支持为准，属于单独授权的变更。
+- 依据：[按主流量计费](https://help.aliyun.com/zh/internet-shared-bandwidth/product-overview/pay-by-dominant-data-transfer)、[按流量计费](https://www.alibabacloud.com/help/zh/internet-shared-bandwidth/product-overview/pay-by-data-transfer)、[共享带宽切换 CDT 计费公告](https://help.aliyun.com/zh/internet-shared-bandwidth/product-overview/announcement-on-switching-shared-bandwidth-to-cdt-billing-mode-by-traffic)。
 
 ### 镜像导入的 API 前提
 

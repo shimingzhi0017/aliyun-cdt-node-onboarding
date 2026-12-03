@@ -13,7 +13,7 @@ description: 配置单台阿里云香港 CDT ECS 服务器，使用 Alpine ISO/V
 
 执行前确认账号、profile、地域、目标实例、架构、网络路径与费用边界。历史资源记录不是当前状态；不要混淆不同管理机或复用其他节点的 UUID、密钥、EIP 和配置实值。
 
-同一项目可能同时有中国站和国际站账号。先用 STS 确认账号，再用 BSS 接入点确认站点：中国站 `business.aliyuncs.com`，国际站 `business.ap-southeast-1.aliyuncs.com`。站点决定账单和免费额度口径，不能把国际站 FAQ 套到中国站账号，反之亦然。共享带宽、EIP、镜像、快照和 OSS bucket 均按账号与地域隔离，不能跨账号复用。
+同一项目可能同时有中国站和国际站账号。先用 STS 确认账号，再用 BSS 接入点确认站点：中国站 `business.aliyuncs.com`，国际站 `business.ap-southeast-1.aliyuncs.com`。站点决定账单和免费额度口径，不能把国际站 FAQ 套到中国站账号，反之亦然。共享带宽、EIP、镜像、快照和 OSS bucket 均按账号与地域隔离，不能跨账号复用。共享带宽的 `PayByTraffic`/`PayByDominantTraffic` 计费口径和 CDT 归属以官方文档及 CDT 流量接口为准，不能仅凭“都是 CDT 服务器”推断。
 
 同账号已有服务器时，先区分新旧 ECS、EIP、镜像、快照和共享带宽；只操作本次目标。用户要求暂缓共享带宽时，新节点先用独立 EIP 完成部署，记录带宽接入待办，不迁移旧 EIP、不释放旧机。沿用会话中已有授权，不因教程、技能中的通用提醒重复索取确认。
 

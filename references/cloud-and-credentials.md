@@ -50,7 +50,7 @@
 ## 外部控制器与当前状态核验
 
 - 若账号已纳入现有守护或轮换器，新节点可能在验收后被外部启停。`DescribeInstanceHistoryEvents` 对部分抢占式中断不返回事件；用 ActionTrail `LookupEvents` 按 `ResourceName`（不是 `ResourceId`）和时间范围查 `StopInstance`/`StartInstance` 的调用者、来源 IP 和 `StoppedMode`。
-- 仅只读查看 `nodes.json`、`/var/lib/cdt-guard/*-status.json` 与轮换状态；不修改控制器、定时器、阈值或凭据，并将历史验收与当前状态分开记录。
+- 仅只读查看已有控制器状态文件（如 `nodes.json`、`/var/lib/cdt-guard/*-status.json` 等）与轮换状态；不修改控制器、定时器、阈值或凭据，并将历史验收与当前状态分开记录。
 - Aliyun CLI 可能缺少 `cdt` 子命令；查 CDT 状态或流量时用签名 RPC 调用 `cdt.aliyuncs.com`（版本 `2021-08-13`）或项目现有 helper，不把 AK 拼进命令行或打印含秘密响应。
 
 ## 项目资料

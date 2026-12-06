@@ -8,7 +8,7 @@
 |---|---|---|
 | 香港 OSS bucket 上传 Alpine virt ISO | 确认目标架构、官方来源与校验值；bucket 私有，导入 URL/签名仅在受限临时位置使用 | ISO 版本、架构、校验结果；bucket/object 标识（不含签名 URL） |
 | 导入自定义镜像 | 确认地域、架构、服务角色、镜像状态及声明系统盘容量；ISO 字节数不代表云盘大小 | 镜像 ID、`Available` 状态、磁盘属性与最小系统盘要求 |
-| 创建抢占式 ECS（暂不分配 IP） | 实时报价并确认 Spot 策略、库存、网络、1 GiB 系统盘与无数据盘；超时按 ClientToken/标签核对 | ECS ID、状态、规格、Spot 策略、VPC/交换机、安全组、磁盘清单 |
+| 创建抢占式 ECS（暂不分配 IP） | 实时报价并确认 Spot 策略、库存、网络、目标系统盘容量（教程示例为 1 GiB，以 API/控制台校验为准）与无多余数据盘；超时按 ClientToken/标签核对 | ECS ID、状态、规格、Spot 策略、VPC/交换机、安全组、磁盘清单 |
 | 创建 EIP、绑定实例、加入共享带宽 | 分开核对 EIP 与共享带宽计费口径、峰值和 CDT 条件（见 [云资源与凭据](cloud-and-credentials.md#共享带宽计费口径与-cdt-归属)） | EIP 绑定关系、共享带宽成员关系、计费/CDT 核验时间 |
 | VNC 首次启动并运行 `setup-alpine` | 按下文逐提示记录执行；未特别标注的提示保留默认并回车 | 按教程完成安装并 `reboot` |
 | 手动配置 DNS、curl 和 APK 源 | 按教程 `setup-dns`、`apk add curl` 及可选源执行；edge 源保持可选 | 命令与结果记录 |
@@ -36,7 +36,7 @@
 | 5 | `Which timezone are you in?` | `PRC` |
 | 6 | `HTTP/FTP proxy URL` | 回车（`[none]`） |
 | 7 | `Which NTP client to run?` | 回车（`[chrony]`） |
-| 8 | APK mirror 选择 | `49`（`mirrors.aliyun.com`） |
+| 8 | APK mirror 选择 | `49`（`mirrors.aliyun.com`；以实际列表对应编号为准，不符则核实） |
 | 9 | `Setup a user?` | 回车（`[no]`） |
 | 10 | `Which SSH server?` | 回车（`[openssh]`） |
 | 11 | `Allow root ssh login?` | `yes` |
@@ -57,7 +57,7 @@ VNC 自动输入时，每次先确认当前提示与焦点再发送对应输入�
 ### 4. 配置 DNS 并验证解析
 
 1. 重启后重新通过 VNC 登录，执行 `setup-dns`。
-2. `DNS domain name?` 按截图输入 `nameserver`。
+2. `DNS domain name?` 按截图输入 `nameserver`（仅作教程截图原样记录；后续按 [Alpine 与 Xray](alpine-and-xray.md#基础系统与-ssh) 执行运维基线加固时再纠正搜索域，不在 VNC 阶段混改教程步骤）。
 3. `DNS nameserver(s)?` 输入 `223.5.5.5`。
 4. 执行 `ping baidu.com`，确认收到解析回包后 `Ctrl+C` 结束。
 
@@ -70,7 +70,7 @@ VNC 自动输入时，每次先确认当前提示与焦点再发送对应输入�
 
 ## 不照搬的做法
 
-- **不按 ISO 大小设系统盘**：ISO 是安装介质，系统盘按目标要求设 1 GiB，并在镜像属性与实例系统盘两处核对。
+- **不按 ISO 大小设系统盘**：ISO 是安装介质，系统盘按用户目标要求与 API/控制台实际校验设置（社区教程示例为 1 GiB），并在镜像属性与实例系统盘两处核对。
 - **不盲猜安装器差异**：实际 VNC 界面若与 `y`、`vda`、`sys`、`y` 不符，记录差异并停止，不自行替换设备名或安装模式。
 - **不公开对象或泄漏签名 URL**：导入授权 URL 含临时凭据，不打印、不入普通日志或公开文档，任务后撤销/过期。
 - **不把 AccessKey 写入脚本或聊天**：云 API 操作仅用受限命名 profile。

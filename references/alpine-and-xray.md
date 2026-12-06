@@ -3,7 +3,7 @@
 ## 安装路线
 
 - **官方 cloud-init 磁盘镜像**：确认来源、架构、磁盘格式、校验和、导入状态及磁盘属性；从系统盘启动，不重装已可用系统。核验镜像内 `/etc/cloud/cloud.cfg` 的 `datasource_list` 包含 `AliYun`、默认用户（通常为 `alpine`）、`sshd` 与 `cloud-init` 在默认 runlevel。导入时 `BootMode` 按镜像实际分区设置（带 BIOS boot 分区的 x86_64 镜像用 BIOS）。通过 `KeyPairName` 和 cloud-config `ssh_authorized_keys` 注入公钥，先验证密钥登录再加固 SSH；若 cloud-init 未执行或公钥未注入，回退 VNC，不假设登录方式。
-- **ISO/VNC**：仅在明确采用且云平台实际支持时使用，不能把 ISO 当 cloud-init 磁盘镜像。ISO 文件大小与系统盘容量相互独立（例如约 61 MiB ISO 导入为声明 1 GiB 系统盘镜像），创建实例时须核对系统盘为 1 GiB、无额外数据盘。不同版本 `setup-alpine` 提示可能不同，不把 `Try boot media` 固定解释为某种含义；擦盘前核实候选设备为唯一目标云盘、容量吻合、模式为 `sys`。安装后必须重启并确认从硬盘启动，不在内存救援环境内宣称持久化成功。社区教程逐提示输入见 [社区 ISO/VNC 流程](community-iso-workflow.md#vnc-安装教程逐步操作)。
+- **ISO/VNC**：仅在明确采用且云平台实际支持时使用，不能把 ISO 当 cloud-init 磁盘镜像。ISO 文件大小与系统盘容量相互独立（例如约 61 MiB ISO 可导入为声明 1 GiB 系统盘的镜像，具体容量以用户目标与 API/控制台实际校验为准），创建实例时须核对系统盘与目标容量一致、无多余数据盘。不同版本 `setup-alpine` 提示可能不同，不把 `Try boot media` 固定解释为某种含义；擦盘前核实候选设备为唯一目标云盘、容量吻合、模式为 `sys`。安装后必须重启并确认从硬盘启动，不在内存救援环境内宣称持久化成功。社区教程逐提示输入见 [社区 ISO/VNC 流程](community-iso-workflow.md#vnc-安装教程逐步操作)。
 
 ## 基础系统与 SSH
 

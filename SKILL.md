@@ -1,6 +1,6 @@
 ---
 name: aliyun-cdt-node-onboarding
-description: 配置单台阿里云香港 CDT ECS 服务器，使用 Alpine ISO/VNC 或官方 cloud-init 磁盘镜像，安装并验证 Xray 代理服务，处理相关云资源的费用与可选清理。适用于新建或补完单台 CDT 服务器。
+description: 配置单台阿里云 CDT ECS 服务器（如香港地域），使用官方 cloud-init 磁盘镜像或 Alpine ISO/VNC，安装并验证 Xray 代理服务，处理相关云资源的费用、恢复点快照与可选清理。适用于新建或补完单台 CDT 服务器。
 ---
 
 # 阿里云 CDT 单节点服务器配置
